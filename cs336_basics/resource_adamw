@@ -1,0 +1,108 @@
+How much peak memory does running AdamW require? Decompose your answer based on the
+memory usage of the parameters, activations, gradients, and optimizer state. Express your
+answer in terms of the batch_size and the model hyperparameters (vocab_size,
+context_length, num_layers, d_model, num_heads). Assume 𝑑ff = 8/3 × 𝑑model.
+
+For simplicity, when calculating memory usage of activations, consider only the following
+components:
+
+
+
+## Parameters:
+
+• Token embedding
+    vocab_size * d_model
+
+• Transformer block
+    MHSA    = 4 * d_model^2
+    SwiGLU  = 8 * d_model^2
+
+    MHSA + SwiGLU = 12 * d_model^2
+    RMSNorm = d_model*2 (two blocks)
+
+    all * num_layers
+    total transformer block = num_layers* (12*d_model^2 + 2*d_model)
+• final RMSNorm
+    d_model
+
+• output embedding
+    vocab_size * d_model
+
+
+SUPER PARAMETERS TOTAL = 
+2*vocab_size * d_model +
+num_layers* (12*d_model^2 + 2*d_model) +
+d_model
+
+
+GRADIENTS:
+1 gradient ((1) scalar tensor) per parameter
+
+Optimizer State:
+2 (moment and 2nd moment)* parameters
+
+ACTIVATIONS:
+RMSNorm outside of transformer = batch_size * context_length * d_model
+Transfomer * num_layers:
+    RMSNorm * 2 (2 blocks in transformer): 2 * batch_size * context_length * d_model
+    MHSA:  Q,K,V, Output = (batch_size* context_length * d_model) * 4
+    QK =  batch_size*num_heads*context_length * context_length
+    softmax =  batch_size*num_heads*context_length * context_length
+    weighted_sum_of_values = (batch_size * context_length* d_model)
+    FFN = batch_size * context_length * d_model +
+          batch_size * context_length * d_model +
+          batch_size * context_length * (8/3)*d_model
+
+Cross Entropy Logits:
+
+
+Output Embeddings:
+    batch * context_length * vocab_size
+
+
+EVERYTHING IN UNITS.  * 4 to get bytes if float32 used
+
+
+
+
+PART D:
+
+ GPT-2 XL for 400K steps
+ The number of hours training would take, with a brief justification.
+
+ ~247.5 teraFLOP / s = trillion FLOPS
+
+
+1.6 billion parameters
+*
+2 (forward passes)
+*
+4 (backward passes)
+
+15 FLOPs per step in AdamW UPDATE
+* 400,000 steps
+=
+
+ ~247.5 teraFLOP / s = trillion FLOPS
+
+247500000000000
+
+9600000000000000 / 247500000000000  = 38.78787878787879
+
+
+
+ Consider a GPT-2 XL-sized model using our assignment architecture, which has the following
+configuration:
+
+vocab_size: 50,257
+context_length: 1,024
+num_layers: 48
+d_model: 1,600
+num_heads: 25
+d_ff: 4,288 (the nearest multiple of 64 to 8
+3 × 1, 600)
+
+how many trainable parameter for GPT-2 XL?
+
+
+context_length 

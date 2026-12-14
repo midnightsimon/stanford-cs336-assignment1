@@ -1,0 +1,16 @@
+1) What character does chr(0) return?  
+    \x00 = null byte?
+
+2 - ??) 
+For owt training
+Execution time: 30603.2827 seconds
+Peak Memory: 736.77 MB
+
+
+
+- OpenWebText (32K vocab): about 4.49 bytes/token
+- TinyStories (10K vocab): about 3.94 bytes/token
+
+
+
+It would take about 625 hours to train on the Pile dataset
